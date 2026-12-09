@@ -1,0 +1,17 @@
+/build/
+/out*/
+__pycache__/
+/cmake-build*/
+/CMakeUserPresets.json
+/.vs/
+/jan.csv
+/feb.csv
+/BTCUSDT*.csv
+/BTCUSDT*.zip
+/data/*.csv
+!/data/demo_synthetic.csv
+/data/*.zip
+.env
+.env.*
+*.pem
+*.key
