@@ -83,6 +83,11 @@ with tempfile.TemporaryDirectory() as d:
         (['0,1,0.5,1,1'], 'line 2: invalid OHLC'),
         (['0,NaN,1,1,1'], 'line 2: invalid number'),
         (['0,1,1,1'], 'line 2: expected five columns'),
+        (['0,1,1,1,1,'], 'line 2: expected five columns'),
+        (['0,1e999,1,1,1'], 'line 2: number out of range'),
+        (['0,1,1,1,1e-999'], 'line 2: number out of range'),
+        (['0,1,1,1,1\x00'], 'line 2: invalid number'),
+        (['0,1,1,1,'+'1'*513], 'line 2: record exceeds 512 bytes'),
         (['0,1,1,1,1x'], 'line 2: invalid number'),
         (['1735689600000000,1,1,1,1'], 'line 2: timestamp'),
         (['0,1,1,1,1'], 'need at least slow+2 candles'),
@@ -95,6 +100,14 @@ with tempfile.TemporaryDirectory() as d:
     bom,_=run('bom')
     for report in ('summary.csv', 'equity.csv', 'trades.csv'):
         assert (bom/report).read_bytes() == (out/report).read_bytes()
+    write(f,[10]*10_000)
+    old=f.read_bytes()
+    f.write_bytes(old+f'{10_000*step},10,10,10,1e999'.encode())
+    target, r=run('invalid_final_row',good=False)
+    assert 'line 10002: number out of range' in r.stderr and not target.exists(), r.stderr
+    f.write_bytes(old.rstrip(b'\r\n'))
+    out_no_newline,_=run('no_final_newline')
+    assert rows(out_no_newline/'equity.csv')[-1]['snapshot_ms']==str(10_000*step)
     write(f,[10]*8)
     run('bad_windows',2,2,1000,0,0,good=False)
     run('bad_fee',1,2,1000,-1,0,good=False)
