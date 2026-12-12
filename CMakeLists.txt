@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 project(BtcCourseBacktest LANGUAGES CXX)
-add_executable(btc_backtest src/main.cpp)
+add_executable(btc_backtest src/main.cpp src/input.cpp src/backtest.cpp)
 set_target_properties(btc_backtest PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 if(MSVC)
   target_compile_options(btc_backtest PRIVATE /W4 /permissive-)
